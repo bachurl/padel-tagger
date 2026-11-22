@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="MetricSports">
+  <rect width="256" height="256" rx="56" fill="#0A0A0A"/>
+  <g fill="#D9FF3F">
+    <path d="M194 58 L110 134.6 Q102 142 91 142 L35 142 L119.8 65.4 Q128 58 139 58 Z"/>
+    <path d="M225 120 L141 196.6 Q133 204 122 204 L66 204 L150.8 127.4 Q159 120 170 120 Z"/>
+  </g>
+</svg>

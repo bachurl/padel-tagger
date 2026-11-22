@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#181818" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Padel Tagger" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>MetricSports · Botonera Pádel</title>
+  <style>
+    :root {
+      --ms-page: #181818;
+      --ms-surface: #0E0E0E;
+      --ms-surface-2: #1A1A1A;
+      --ms-surface-3: #242424;
+      --ms-line: #2A2A2A;
+      --ms-line-strong: #3A3A3A;
+      --ms-ink: #FFFFFF;
+      --ms-ink-2: #8C8C8C;
+      --ms-ink-3: #5A5A5A;
+      --ms-accent: #D9FF3F;
+      --ms-accent-ink: #0A0A0A;
+      --ms-hot: #FF7E1F;
+      --ms-blue: #0F83FF;
+      --ms-success: #4ADE80;
+      --ms-warning: #FBBF24;
+      --ms-danger: #F87171;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      padding-bottom: 84px;
+      background-color: var(--ms-page);
+      color: var(--ms-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ms-card {
+      background-color: var(--ms-surface);
+      border: 1px solid var(--ms-line);
+      border-radius: 24px;
+      padding: 12px;
+    }
+
+    .ms-tile {
+      background-color: var(--ms-surface-2);
+      border: 1px solid var(--ms-line);
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+
+    .ms-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.06em;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .logo { width: 28px; height: 28px; color: var(--ms-accent); flex-shrink: 0; }
+
+    .label-xs {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--ms-ink-2);
+    }
+
+    .clock-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .clock { font-size: 18px; font-weight: 700; color: var(--ms-ink); }
+
+    .badge-ar {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--ms-surface-3);
+      color: var(--ms-accent);
+      font-weight: 700;
+    }
+
+    .count-box { text-align: right; flex-shrink: 0; }
+    .count-num { font-size: 26px; font-weight: 800; color: var(--ms-accent); line-height: 1; }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+    .tag-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 10px 8px;
+      border-radius: 16px;
+      background-color: var(--ms-surface-2);
+      border: 1px solid var(--ms-line-strong);
+      color: var(--ms-ink);
+      font-weight: 600;
+      font-size: 13px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.07s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tag-btn:active { transform: scale(0.95); }
+
+    .tag-btn.flash {
+      background-color: var(--ms-accent) !important;
+      color: var(--ms-accent-ink) !important;
+      border-color: var(--ms-accent) !important;
+    }
+
+    .tag-btn-row { flex-direction: row; gap: 8px; min-height: 46px; }
+    .tag-btn-sm { min-height: 46px; }
+
+    .tag-btn-lime {
+      background-color: var(--ms-accent);
+      color: var(--ms-accent-ink);
+      border-color: var(--ms-accent);
+      font-weight: 700;
+    }
+
+    .tag-btn-hot {
+      background-color: rgba(255, 126, 31, 0.14);
+      border-color: rgba(255, 126, 31, 0.45);
+      color: #FF9F59;
+    }
+
+    .tag-btn-blue {
+      background-color: rgba(15, 131, 255, 0.14);
+      border-color: rgba(15, 131, 255, 0.45);
+      color: #60AFFF;
+    }
+
+    .tag-btn-success {
+      background-color: rgba(74, 222, 128, 0.12);
+      border-color: rgba(74, 222, 128, 0.4);
+      color: var(--ms-success);
+    }
+
+    .tag-btn-danger {
+      background-color: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: var(--ms-danger);
+    }
+
+    .tag-btn-warn {
+      color: var(--ms-warning);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+
+    .player-pill {
+      min-height: 40px;
+      border-radius: 9999px;
+      border: 1px solid var(--ms-line-strong);
+      background-color: var(--ms-surface-2);
+      color: var(--ms-ink-2);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .player-pill.active[data-p="NONE"] { background: var(--ms-surface-3); color: var(--ms-ink); border-color: var(--ms-ink-2); }
+    .player-pill.active[data-p="J1"] { background: var(--ms-accent); color: var(--ms-accent-ink); border-color: var(--ms-accent); }
+    .player-pill.active[data-p="J2"] { background: var(--ms-hot); color: #0A0A0A; border-color: var(--ms-hot); }
+    .player-pill.active[data-p="J3"] { background: var(--ms-blue); color: #FFFFFF; border-color: var(--ms-blue); }
+    .player-pill.active[data-p="J4"] { background: #FFFFFF; color: #0A0A0A; border-color: #FFFFFF; }
+
+    .dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; }
+    .dot-j1 { background: var(--ms-accent); }
+    .dot-j2 { background: var(--ms-hot); }
+    .dot-j3 { background: var(--ms-blue); }
+    .dot-j4 { background: #FFFFFF; }
+
+    .input {
+      width: 100%;
+      border-radius: 12px;
+      background: var(--ms-surface-2);
+      border: 1px solid var(--ms-line-strong);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--ms-ink);
+      outline: none;
+    }
+    .input:focus { border-color: var(--ms-accent); }
+    .input::placeholder { color: var(--ms-ink-3); }
+
+    .stack-8 { display: flex; flex-direction: column; gap: 8px; }
+    .stack-10 { display: flex; flex-direction: column; gap: 10px; }
+
+    .events-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ev-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ev-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ev-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .ev-title { font-size: 13px; font-weight: 600; color: var(--ms-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ev-meta { font-size: 11px; color: var(--ms-ink-2); display: flex; gap: 8px; }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--ms-ink-3);
+      font-size: 15px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .del-btn:hover { color: var(--ms-danger); }
+
+    .link-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background-color: var(--ms-surface);
+      border: 1px solid var(--ms-accent);
+      color: var(--ms-ink);
+      padding: 10px 16px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 0 24px rgba(217, 255, 63, 0.22);
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <header class="ms-card header">
+      <div class="brand-row">
+        <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="28 52 204 158" fill="currentColor" aria-label="MetricSports">
+          <path d="M194 58 L110 134.6 Q102 142 91 142 L35 142 L119.8 65.4 Q128 58 139 58 Z"/>
+          <path d="M225 120 L141 196.6 Q133 204 122 204 L66 204 L150.8 127.4 Q159 120 170 120 Z"/>
+        </svg>
+        <div>
+          <div class="ms-mono label-xs">BOTONERA · DATASET PÁDEL</div>
+          <div class="clock-row">
+            <span id="ar-clock" class="ms-mono clock tabular">--:--:--</span>
+            <span class="ms-mono badge-ar">AR -03</span>
+          </div>
+        </div>
+      </div>
+      <div class="count-box">
+        <div class="ms-mono label-xs">EVENTOS</div>
+        <div id="event-count" class="ms-mono count-num tabular">0</div>
+      </div>
+    </header>
+
+    <!-- SYNC VIDEO + UNDO -->
+    <section class="ms-card stack-8">
+      <div class="row-between">
+        <button id="btn-sync" onclick="markSync(this)" class="tag-btn tag-btn-lime tag-btn-row" style="flex:1;">
+          <span>●</span>
+          <span id="sync-label">MARCAR INICIO / SYNC VIDEO</span>
+        </button>
+        <button onclick="undoLast()" class="tag-btn tag-btn-sm tag-btn-warn" style="padding: 0 14px;" title="Deshacer último evento">
+          ↩ Deshacer
+        </button>
+      </div>
+      <div class="ms-mono row-between" style="font-size:11px; color:var(--ms-ink-2); padding: 0 4px;">
+        <span id="sync-status">Sin marca de sync (se guarda hora AR igual)</span>
+        <span id="sync-elapsed" class="tabular" style="color:var(--ms-accent);"></span>
+      </div>
+    </section>
+
+    <!-- JUGADOR -->
+    <section class="ms-card stack-8">
+      <div class="row-between" style="padding: 0 4px;">
+        <span class="ms-mono label-xs">JUGADOR (OPCIONAL)</span>
+        <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ms-ink-2); cursor:pointer;">
+          <input id="sticky-player" type="checkbox" checked style="accent-color:var(--ms-accent);" />
+          <span>Mantener seleccionado</span>
+        </label>
+      </div>
+      <div class="grid-5" id="player-bar">
+        <button class="player-pill active" data-p="NONE" onclick="selectPlayer('NONE')">—</button>
+        <button class="player-pill" data-p="J1" onclick="selectPlayer('J1')"><span class="dot dot-j1"></span>J1</button>
+        <button class="player-pill" data-p="J2" onclick="selectPlayer('J2')"><span class="dot dot-j2"></span>J2</button>
+        <button class="player-pill" data-p="J3" onclick="selectPlayer('J3')"><span class="dot dot-j3"></span>J3</button>
+        <button class="player-pill" data-p="J4" onclick="selectPlayer('J4')"><span class="dot dot-j4"></span>J4</button>
+      </div>
+    </section>
+
+    <!-- SAQUES & PUNTO -->
+    <section class="ms-card stack-8">
+      <div class="ms-mono label-xs" style="padding: 0 4px;">SAQUES &amp; PUNTO</div>
+      <div class="grid-4">
+        <button class="tag-btn tag-btn-lime" onclick="logEvent('saque', 'Saque 1º', this)">Saque 1º</button>
+        <button class="tag-btn" onclick="logEvent('saque', 'Saque 2º', this)">Saque 2º</button>
+        <button class="tag-btn" onclick="logEvent('saque', 'Falta / Let', this)">Falta / Let</button>
+        <button class="tag-btn tag-btn-success" onclick="logEvent('saque', 'Ace', this)">Ace</button>
+      </div>
+      <div class="grid-2">
+        <button class="tag-btn tag-btn-success tag-btn-sm" onclick="logEvent('punto', 'Inicio Punto', this)">▶ Inicio Punto</button>
+        <button class="tag-btn tag-btn-hot tag-btn-sm" onclick="logEvent('punto', 'Fin Punto', this)">■ Fin Punto</button>
+      </div>
+    </section>
+
+    <!-- GOLPES -->
+    <section class="ms-card stack-8">
+      <div class="ms-mono label-xs" style="padding: 0 4px;">GOLPES</div>
+      <div class="grid-3">
+        <button class="tag-btn" onclick="logEvent('golpe', 'Drive', this)">Drive</button>
+        <button class="tag-btn" onclick="logEvent('golpe', 'Revés', this)">Revés</button>
+        <button class="tag-btn" onclick="logEvent('golpe', 'Globo', this)">Globo</button>
+
+        <button class="tag-btn" onclick="logEvent('golpe', 'Volea Drive', this)">Volea Drive</button>
+        <button class="tag-btn" onclick="logEvent('golpe', 'Volea Revés', this)">Volea Revés</button>
+        <button class="tag-btn" onclick="logEvent('golpe', 'Dejada', this)">Dejada</button>
+
+        <button class="tag-btn tag-btn-hot" onclick="logEvent('golpe', 'Bandeja', this)">Bandeja</button>
+        <button class="tag-btn tag-btn-hot" onclick="logEvent('golpe', 'Víbora', this)">Víbora</button>
+        <button class="tag-btn tag-btn-hot" onclick="logEvent('golpe', 'Smash', this)">Smash</button>
+
+        <button class="tag-btn tag-btn-blue" onclick="logEvent('golpe', 'Bajada Pared', this)">Bajada Pared</button>
+        <button class="tag-btn tag-btn-blue" onclick="logEvent('golpe', 'Contrapared', this)">Contrapared</button>
+        <button class="tag-btn" onclick="logEvent('golpe', 'Chiquita / Otro', this)">Otro Golpe</button>
+      </div>
+    </section>
+
+    <!-- DESENLACE & MARCADOR -->
+    <section class="ms-card stack-8">
+      <div class="ms-mono label-xs" style="padding: 0 4px;">DESENLACE &amp; MARCADOR</div>
+      <div class="grid-2">
+        <button class="tag-btn tag-btn-success tag-btn-sm" onclick="logEvent('punto', 'Punto Pareja A (J1/J2)', this)">Punto Pareja A</button>
+        <button class="tag-btn tag-btn-hot tag-btn-sm" onclick="logEvent('punto', 'Punto Pareja B (J3/J4)', this)">Punto Pareja B</button>
+      </div>
+      <div class="grid-3">
+        <button class="tag-btn tag-btn-success" onclick="logEvent('desenlace', 'Winner', this)">Winner</button>
+        <button class="tag-btn tag-btn-danger" onclick="logEvent('desenlace', 'Error No Forzado', this)">Error NF</button>
+        <button class="tag-btn" onclick="logEvent('desenlace', 'Error Forzado', this)">Error Forzado</button>
+        <button class="tag-btn" onclick="logEvent('desenlace', 'A la Red', this)">A la Red</button>
+        <button class="tag-btn" onclick="logEvent('desenlace', 'Vidrio / Reja', this)">Vidrio / Reja</button>
+        <button class="tag-btn" onclick="logEvent('partido', 'Cambio de Lado', this)">Cambio Lado</button>
+      </div>
+      <div class="grid-2">
+        <button class="tag-btn tag-btn-sm" onclick="logEvent('partido', 'Nuevo Game', this)">Nuevo Game</button>
+        <button class="tag-btn tag-btn-sm" onclick="logEvent('partido', 'Nuevo Set', this)">Nuevo Set</button>
+      </div>
+    </section>
+
+    <!-- METADATOS + EXPORTAR -->
+    <section class="ms-card stack-10">
+      <div class="row-between">
+        <span class="ms-mono label-xs">PARTIDO &amp; EXPORTACIÓN</span>
+        <span id="persist-badge" class="ms-mono" style="font-size:11px; color:var(--ms-success);">● Guardado seguro</span>
+      </div>
+      <div class="stack-8">
+        <input id="match-name" type="text" class="input" placeholder="Nombre del partido (ej: Club Norte · Cancha 2)" oninput="saveMeta()" />
+        <input id="video-url" type="url" class="input" placeholder="Link del video (lo podés pegar después)" oninput="saveMeta()" />
+      </div>
+      <div class="grid-3">
+        <button onclick="exportJSON()" class="tag-btn tag-btn-lime tag-btn-sm">⬇ JSON</button>
+        <button onclick="exportCSV()" class="tag-btn tag-btn-sm">⬇ CSV</button>
+        <button onclick="copyJSON()" class="tag-btn tag-btn-sm">📋 Copiar</button>
+      </div>
+      <div class="row-between" style="padding: 2px 4px 0;">
+        <span id="export-status" class="ms-mono" style="font-size:11px; color:var(--ms-ink-2);">Sin exportar todavía</span>
+        <button onclick="clearAll()" class="link-btn" style="color:var(--ms-danger);">Borrar todo</button>
+      </div>
+    </section>
+
+    <!-- ÚLTIMAS MARCAS -->
+    <section class="ms-card stack-8">
+      <div class="row-between">
+        <span class="ms-mono label-xs">ÚLTIMAS MARCAS</span>
+        <span class="ms-mono" style="font-size:11px; color:var(--ms-ink-3);">IDB + LocalStorage</span>
+      </div>
+      <div id="events-list" class="events-list">
+        <div style="font-size:13px; color:var(--ms-ink-3); padding:16px 0; text-align:center;">Todavía no marcaste ningún evento.</div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ms_padel_tagger_v1';
+    const IDB_NAME = 'ms_padel_tagger_db';
+    const IDB_STORE = 'session';
+    let hasUnexportedChanges = false;
+
+    let state = {
+      matchName: '',
+      videoUrl: '',
+      syncUnixMs: null,
+      syncTimestampAr: null,
+      selectedPlayer: 'NONE',
+      events: []
+    };
+
+    // IndexedDB helper para máxima persistencia en iOS/Android
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IDB'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet() {
+      try {
+        const db = await openDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get('current');
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    async function idbSet(data) {
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(data, 'current');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        document.getElementById('persist-badge').textContent = '● Guardado (IDB + LS)';
+      } catch {
+        document.getElementById('persist-badge').textContent = '● Guardado (LS)';
+      }
+    }
+
+    async function loadState() {
+      let lsData = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) lsData = JSON.parse(raw);
+      } catch {}
+
+      const idbData = await idbGet();
+      const chosen = (idbData && (!lsData || (idbData.events?.length || 0) >= (lsData.events?.length || 0)))
+        ? idbData
+        : lsData;
+
+      if (chosen) {
+        state = { ...state, ...chosen };
+      }
+
+      document.getElementById('match-name').value = state.matchName || '';
+      document.getElementById('video-url').value = state.videoUrl || '';
+      selectPlayer(state.selectedPlayer || 'NONE', false);
+      renderSyncStatus();
+      renderEvents();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Error guardando en localStorage', e);
+      }
+      idbSet(state);
+    }
+
+    function saveMeta() {
+      state.matchName = document.getElementById('match-name').value;
+      state.videoUrl = document.getElementById('video-url').value;
+      saveState();
+    }
+
+    function getArgentinaTimestamp(date = new Date()) {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Argentina/Buenos_Aires',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).formatToParts(date);
+
+      const map = {};
+      for (const p of parts) {
+        if (p.type !== 'literal') map[p.type] = p.value;
+      }
+      const hour = map.hour === '24' ? '00' : map.hour;
+      const ms = String(date.getMilliseconds()).padStart(3, '0');
+      return {
+        isoAr: `${map.year}-${map.month}-${map.day}T${hour}:${map.minute}:${map.second}.${ms}-03:00`,
+        horaAr: `${hour}:${map.minute}:${map.second}.${ms}`,
+        unixMs: date.getTime()
+      };
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const { horaAr } = getArgentinaTimestamp(now);
+      document.getElementById('ar-clock').textContent = horaAr.slice(0, 8);
+
+      if (state.syncUnixMs) {
+        const diffSec = Math.max(0, (now.getTime() - state.syncUnixMs) / 1000);
+        const mins = Math.floor(diffSec / 60);
+        const secs = Math.floor(diffSec % 60);
+        document.getElementById('sync-elapsed').textContent =
+          `+${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+    }
+    setInterval(updateClock, 250);
+
+    function selectPlayer(p, persist = true) {
+      state.selectedPlayer = p;
+      document.querySelectorAll('#player-bar .player-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.p === p);
+      });
+      if (persist) saveState();
+    }
+
+    function flashButton(btn) {
+      if (!btn) return;
+      btn.classList.add('flash');
+      setTimeout(() => btn.classList.remove('flash'), 160);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 1500);
+    }
+
+    function markSync(btn) {
+      const ts = getArgentinaTimestamp();
+      state.syncUnixMs = ts.unixMs;
+      state.syncTimestampAr = ts.isoAr;
+      state.events.unshift({
+        id: `${ts.unixMs}-${Math.random().toString(36).slice(2, 6)}`,
+        category: 'sync',
+        event: 'Sync Video (t=0)',
+        player: null,
+        timestamp_ar: ts.isoAr,
+        hora_ar: ts.horaAr,
+        unix_ms: ts.unixMs,
+        video_offset_sec: 0
+      });
+      hasUnexportedChanges = true;
+      saveState();
+      renderSyncStatus();
+      renderEvents();
+      flashButton(btn);
+      showToast(`Sync marcado: ${ts.horaAr.slice(0, 8)} AR`);
+    }
+
+    function renderSyncStatus() {
+      const label = document.getElementById('sync-label');
+      const status = document.getElementById('sync-status');
+      if (state.syncTimestampAr) {
+        label.textContent = 'RE-MARCAR SYNC VIDEO';
+        status.textContent = `Sync: ${state.syncTimestampAr.slice(11, 19)} AR`;
+      } else {
+        label.textContent = 'MARCAR INICIO / SYNC VIDEO';
+        status.textContent = 'Sin marca de sync (se guarda hora AR igual)';
+        document.getElementById('sync-elapsed').textContent = '';
+      }
+    }
+
+    function logEvent(category, eventName, btn) {
+      const ts = getArgentinaTimestamp();
+      const player = state.selectedPlayer && state.selectedPlayer !== 'NONE' ? state.selectedPlayer : null;
+      const offsetSec = state.syncUnixMs
+        ? Number(((ts.unixMs - state.syncUnixMs) / 1000).toFixed(3))
+        : null;
+
+      state.events.unshift({
+        id: `${ts.unixMs}-${Math.random().toString(36).slice(2, 6)}`,
+        category,
+        event: eventName,
+        player,
+        timestamp_ar: ts.isoAr,
+        hora_ar: ts.horaAr,
+        unix_ms: ts.unixMs,
+        video_offset_sec: offsetSec
+      });
+
+      if (!document.getElementById('sticky-player').checked) {
+        selectPlayer('NONE', false);
+      }
+
+      hasUnexportedChanges = true;
+      saveState();
+      renderEvents();
+      flashButton(btn);
+      if (navigator.vibrate) {
+        try { navigator.vibrate(15); } catch {}
+      }
+      showToast(`${player ? player + ' · ' : ''}${eventName} (${ts.horaAr.slice(0, 8)})`);
+    }
+
+    function undoLast() {
+      if (!state.events.length) {
+        showToast('No hay eventos para deshacer');
+        return;
+      }
+      const removed = state.events.shift();
+      saveState();
+      renderEvents();
+      showToast(`Deshecho: ${removed.event}`);
+    }
+
+    function deleteEvent(id) {
+      state.events = state.events.filter(e => e.id !== id);
+      saveState();
+      renderEvents();
+    }
+
+    function clearAll() {
+      if (!state.events.length && !state.syncUnixMs) return;
+      if (!confirm('¿Borrar todas las marcas guardadas de este partido?')) return;
+      state.events = [];
+      state.syncUnixMs = null;
+      state.syncTimestampAr = null;
+      hasUnexportedChanges = false;
+      saveState();
+      renderSyncStatus();
+      renderEvents();
+      showToast('Marcas borradas');
+    }
+
+    const playerBadgeStyle = {
+      J1: 'background:#D9FF3F; color:#0A0A0A;',
+      J2: 'background:#FF7E1F; color:#0A0A0A;',
+      J3: 'background:#0F83FF; color:#FFFFFF;',
+      J4: 'background:#FFFFFF; color:#0A0A0A;'
+    };
+
+    function renderEvents() {
+      document.getElementById('event-count').textContent = state.events.length;
+      const list = document.getElementById('events-list');
+
+      if (!state.events.length) {
+        list.innerHTML = '<div style="font-size:13px; color:var(--ms-ink-3); padding:16px 0; text-align:center;">Todavía no marcaste ningún evento.</div>';
+        return;
+      }
+
+      list.innerHTML = state.events.map(ev => {
+        const pBadge = ev.player
+          ? `<span class="ms-mono ev-badge" style="${playerBadgeStyle[ev.player] || ''}">${ev.player}</span>`
+          : '';
+        const offsetText = ev.video_offset_sec !== null
+          ? `<span style="color:var(--ms-accent);">+${ev.video_offset_sec.toFixed(1)}s</span>`
+          : '';
+        return `
+          <div class="ms-tile ev-row">
+            <div class="ev-left">
+              ${pBadge}
+              <div style="min-width:0;">
+                <div class="ev-title">${ev.event}</div>
+                <div class="ms-mono ev-meta">
+                  <span>${ev.hora_ar} AR</span>
+                  ${offsetText}
+                </div>
+              </div>
+            </div>
+            <button onclick="deleteEvent('${ev.id}')" class="del-btn" title="Eliminar">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildExportPayload() {
+      const chronological = [...state.events].reverse();
+      return {
+        schema: 'metricsports-padel-dataset-v1',
+        timezone: 'America/Argentina/Buenos_Aires',
+        utc_offset: '-03:00',
+        exported_at_ar: getArgentinaTimestamp().isoAr,
+        match_name: state.matchName || null,
+        video_url: state.videoUrl || null,
+        sync_timestamp_ar: state.syncTimestampAr,
+        sync_unix_ms: state.syncUnixMs,
+        total_events: chronological.length,
+        events: chronological
+      };
+    }
+
+    function fileSlug() {
+      const base = (state.matchName || 'padel-dataset')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      const stamp = getArgentinaTimestamp().isoAr.slice(0, 16).replace(/[:T]/g, '-');
+      return `${base}-${stamp}`;
+    }
+
+    function markExported(label) {
+      hasUnexportedChanges = false;
+      document.getElementById('export-status').textContent = `${label} · ${getArgentinaTimestamp().horaAr.slice(0, 8)} AR`;
+    }
+
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportJSON() {
+      const payload = buildExportPayload();
+      triggerDownload(`${fileSlug()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      markExported('Último export JSON');
+      showToast('JSON descargado');
+    }
+
+    function exportCSV() {
+      const payload = buildExportPayload();
+      const headers = ['timestamp_ar', 'hora_ar', 'unix_ms', 'video_offset_sec', 'category', 'event', 'player', 'match_name', 'video_url'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = payload.events.map(e => [
+        e.timestamp_ar, e.hora_ar, e.unix_ms, e.video_offset_sec ?? '',
+        e.category, e.event, e.player ?? '', payload.match_name ?? '', payload.video_url ?? ''
+      ].map(esc).join(','));
+      triggerDownload(`${fileSlug()}.csv`, [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      markExported('Último export CSV');
+      showToast('CSV descargado');
+    }
+
+    async function copyJSON() {
+      const text = JSON.stringify(buildExportPayload(), null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        markExported('Copiado al portapapeles');
+        showToast('JSON copiado');
+      } catch {
+        showToast('No se pudo copiar; usá ⬇ JSON');
+      }
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (hasUnexportedChanges && state.events.length > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    loadState();
+    updateClock();
+  </script>
+</body>
+</html>
