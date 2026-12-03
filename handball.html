@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#181818">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest-handball.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>MetricSports · Botonera Handball</title>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
+</head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Barlow+Condensed:wght@700;900&family=Doto:wght@900&family=Martian+Mono:wght@500&display=swap">
+<style>
+/* VOICE work: herramienta de cancha, rápida, de pulgar
+   IDEA el tablero de la mesa de control del partido, con la media cancha del profe para ubicar el tiro
+   PICTURE marcador + reloj arriba; media cancha con zonas 6/9 m A–E y 7 m tocables
+   COLOUR noche MetricSports #181818, lima #D9FF3F (local), naranja #FF7E1F (visitante)
+   TYPE Barlow Condensed (botones), Doto (números), Archivo (texto), Martian Mono (rótulos)
+   LAYOUT una columna de pulgar en el celular; en escritorio botonera a la izquierda y detalle + lista a la derecha */
+:root{color-scheme:dark;
+--page:#181818;--surface:#0E0E0E;--s2:#1A1A1A;--s3:#242424;--line:#2A2A2A;--line2:#3A3A3A;
+--ink:#FFFFFF;--ink2:#8C8C8C;--ink3:#5A5A5A;--accent:#D9FF3F;--accent-ink:#0A0A0A;--acc-text:#D9FF3F;
+--hot:#FF7E1F;--hot-text:#FF7E1F;--chalk:#F4F1EC;--ok:#4ADE80;--warn:#FBBF24;--danger:#F87171;--court:#1d2a1e}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;
+--page:#F0F0ED;--surface:#FFFFFF;--s2:#F6F6F3;--s3:#EAEAE6;--line:#E0E0DB;--line2:#C9C9C3;
+--ink:#0A0A0A;--ink2:#5A5A5A;--ink3:#8C8C8C;--acc-text:#4F6800;--hot-text:#B54C00;--chalk:#0A0A0A;--ok:#137033;--warn:#A14805;--danger:#B91C1C;--court:#e6ecd8}}
+:root[data-theme="light"]{color-scheme:light;
+--page:#F0F0ED;--surface:#FFFFFF;--s2:#F6F6F3;--s3:#EAEAE6;--line:#E0E0DB;--line2:#C9C9C3;
+--ink:#0A0A0A;--ink2:#5A5A5A;--ink3:#8C8C8C;--acc-text:#4F6800;--hot-text:#B54C00;--chalk:#0A0A0A;--ok:#137033;--warn:#A14805;--danger:#B91C1C;--court:#e6ecd8}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{background:var(--page)}
+body{color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.wrap{max-width:1180px;margin:0 auto;padding-block:0 40px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+.lbl{font:500 10px/1.2 "Martian Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.num{font-family:Doto,"Barlow Condensed",monospace;font-weight:900;font-variant-numeric:tabular-nums}
+/* marcador fijo */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--page);padding-top:8px;padding-bottom:8px}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--page);z-index:6}
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:10px 12px}
+.team{display:grid;gap:2px}
+.team.r{text-align:right}
+.team .n{font:700 15px/1.1 Archivo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .g{font-size:40px;line-height:1}
+.t1 .g{color:var(--acc-text)}.t2 .g{color:var(--hot-text)}
+.clock{display:grid;justify-items:center;gap:4px;background:var(--s2);border:1px solid var(--line2);border-radius:16px;padding:6px 12px}
+.clock .num{font-size:24px;line-height:1}
+.clock.run{border-color:var(--accent)}
+.clock .st{font:500 9px "Martian Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.clock.run .st{color:var(--acc-text)}
+.minis{display:flex;gap:6px;justify-content:center;margin:2px 0 10px;flex-wrap:wrap}
+.minis .chip{padding:5px 11px;min-height:34px;font-size:12px;white-space:nowrap}
+.chip{border:1px solid var(--line2);background:var(--s2);border-radius:999px;padding:6px 12px;font:600 13px Archivo,sans-serif;min-height:34px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.save{font:500 10px "Martian Mono",monospace;letter-spacing:.06em;color:var(--ink2);text-align:center;margin-top:6px}
+.save.ok{color:var(--ok)}
+/* cuerpo */
+.grid{display:grid;gap:12px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.col2{position:sticky;top:110px}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:12px;display:grid;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbtn{border:2px solid var(--line2);background:var(--s2);border-radius:16px;min-height:52px;font:900 20px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn.t1[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tbtn.t2[aria-pressed="true"]{background:var(--hot);color:#0A0A0A;border-color:var(--hot)}
+.dors{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.dor{flex:0 0 auto;min-width:46px;height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);font:700 18px "Barlow Condensed",sans-serif;scroll-snap-align:start;padding:0 8px}
+.dor[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.dor small{display:block;font:500 9px Archivo,sans-serif;color:inherit;opacity:.7;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp{display:grid;gap:6px}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ev{min-height:58px;border-radius:14px;border:1px solid var(--line2);background:var(--s2);overflow-wrap:anywhere;font:700 17px/1.02 "Barlow Condensed",sans-serif;text-transform:uppercase;padding:4px;display:grid;place-items:center;text-align:center}
+.ev{transition:transform .08s,filter .08s}
+.ev:active{transform:scale(.9);filter:brightness(1.35)}
+.ev.flash{animation:flash .6s ease-out}
+.ev.gol.flash{animation:flashgol .9s ease-out}
+@keyframes flash{0%{transform:scale(.88);background:var(--ink);color:var(--page);box-shadow:0 0 0 0 var(--ink)}60%{box-shadow:0 0 0 10px transparent}100%{transform:scale(1)}}
+@keyframes flashgol{0%{transform:scale(.85);box-shadow:0 0 0 0 var(--accent)}40%{transform:scale(1.06);box-shadow:0 0 0 16px color-mix(in srgb,var(--accent) 35%,transparent)}100%{transform:scale(1);box-shadow:0 0 0 26px transparent}}
+.board.golazo{animation:golazo 1.1s ease-out}
+.board.golazo2{animation:golazo2 1.1s ease-out}
+@keyframes golazo{0%,30%{background:var(--accent);border-color:var(--accent)}100%{background:var(--surface)}}
+@keyframes golazo2{0%,30%{background:var(--hot);border-color:var(--hot)}100%{background:var(--surface)}}
+.board.golazo .g,.board.golazo2 .g,.board.golazo .n,.board.golazo2 .n{color:#0A0A0A}
+.g.bump{display:inline-block;animation:bump .7s ease-out}
+@keyframes bump{0%{transform:scale(1.8)}100%{transform:scale(1)}}
+.toast{animation:tin .25s ease-out}
+@keyframes tin{0%{transform:translate(-50%,20px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ev.flash,.ev.gol.flash,.board.golazo,.board.golazo2,.g.bump,.toast{animation-duration:.01s}}
+.ev.gol{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:24px;font-weight:900}
+.ev.err{border-color:color-mix(in srgb,var(--warn) 55%,var(--line2))}
+.ev.san{border-color:color-mix(in srgb,var(--danger) 55%,var(--line2))}
+.ev .k{display:block;width:10px;height:13px;border-radius:2px;margin:0 auto 2px}
+.span2{grid-column:span 2}
+/* detalle */
+.dhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.dhead b{font:900 22px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.fig{position:relative;width:100%;aspect-ratio:20/13;max-height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.z{fill:var(--s3);stroke:var(--line);stroke-width:2;cursor:pointer}
+.z.on{fill:var(--accent)}
+.zt{font:700 15px "Barlow Condensed",sans-serif;fill:var(--ink);pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+.zt.on{fill:#0A0A0A}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.arco{display:grid;grid-template-columns:repeat(3,44px);gap:4px;padding:6px;border:3px solid var(--chalk);border-bottom:0;border-radius:6px 6px 0 0;width:max-content}
+.arco button{height:30px;border-radius:6px;border:1px solid var(--line2);background:var(--s2)}
+.arco button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+input,textarea{font:16px Archivo,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:64px}
+/* lista */
+.list{display:grid;gap:6px;max-height:none}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:left;width:100%}
+.row.sel{border-color:var(--accent)}
+.row .tm{font:500 11px "Martian Mono",monospace;color:var(--ink2);white-space:nowrap}
+.row .w{font:700 16px/1.15 Archivo,sans-serif}
+.row .d{font-size:12px;color:var(--ink2);overflow-wrap:anywhere}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:.05em}
+.dot.t1{background:var(--accent)}.dot.t2{background:var(--hot)}
+.x{border:1px solid var(--line2);background:transparent;border-radius:10px;min-width:40px;height:36px;color:var(--ink2);font:600 12px Archivo,sans-serif}
+.x.armed{background:var(--danger);color:#0A0A0A;border-color:var(--danger)}
+.btn{border-radius:14px;min-height:46px;padding:8px 16px;font:700 15px Archivo,sans-serif;border:1px solid var(--line2);background:var(--s2)}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.armed{background:var(--danger);color:#0A0A0A;border-color:var(--danger)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.stats{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:4px 10px;font-size:14px}
+.stats .h{font:500 10px "Martian Mono",monospace;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.stats .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.empty{color:var(--ink2);font-size:14px}
+.start{margin-bottom:0;border-color:var(--accent)}
+.sth{font:900 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
+.btn.big{min-height:60px;font-size:20px}
+.chip.play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--ink);color:var(--page);border-radius:999px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;font-weight:600;max-width:calc(100% - 24px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.toast button{background:var(--page);color:var(--ink);border:0;border-radius:999px;padding:6px 12px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+details.card>summary{cursor:pointer;font:700 16px Archivo,sans-serif;list-style:none;display:flex;justify-content:space-between}
+details.card>summary::after{content:"+";color:var(--ink2)}
+details[open].card>summary::after{content:"–"}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px}
+.f2 label{display:grid;gap:4px}
+.hist{display:grid;gap:6px}
+.hist .row{grid-template-columns:minmax(0,1fr) auto}
+.note{font-size:12px;color:var(--ink2)}
+.out{width:100%;min-height:120px;font:12px ui-monospace,monospace}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="board">
+      <div class="team t1"><span class="n" id="n1">Local</span><span class="g num" id="g1">0</span></div>
+      <button type="button" class="clock" id="clock" data-attr="hb-reloj" aria-label="Iniciar o pausar el reloj"><span class="num" id="clk">00:00</span><span class="st" id="clkst">Tocá para iniciar</span></button>
+      <div class="team t2 r"><span class="n" id="n2">Visitante</span><span class="g num" id="g2">0</span></div>
+    </div>
+    <div class="save" id="save">Sin eventos todavía</div>
+  </div>
+  <div class="minis">
+      <button type="button" class="chip play" id="pp" data-attr="hb-play-pausa">▶ Iniciar</button>
+      <button type="button" class="chip" id="h1" data-attr="hb-tiempo-1">1.er tiempo</button>
+      <button type="button" class="chip" id="h2" data-attr="hb-tiempo-2">2.º tiempo</button>
+      <button type="button" class="chip" id="adj-" data-attr="hb-reloj-menos">−10 s</button>
+      <button type="button" class="chip" id="adj+" data-attr="hb-reloj-mas">+10 s</button>
+      <button type="button" class="chip" id="undo" data-attr="hb-deshacer">Deshacer</button>
+  </div>
+
+  <section class="card start" id="start" hidden>
+    <b class="sth">Partido nuevo</b>
+    <div class="f2"><label><span class="lbl">Local</span><input id="sN1" placeholder="Local" autocomplete="off"></label><label><span class="lbl">Visitante</span><input id="sN2" placeholder="Visitante" autocomplete="off"></label></div>
+    <button type="button" class="btn main big" id="arrancar" data-attr="hb-empezar-partido">▶ Empezar partido</button>
+    <p class="note">Arranca el reloj del 1.er tiempo. Los dorsales y el resto se cargan después en «Partido, planteles y exportar», o se marca sin dorsal.</p>
+  </section>
+  <div class="grid" style="margin-top:12px">
+    <div class="grid">
+      <section class="card" aria-label="Botonera">
+        <div class="seg" role="group" aria-label="Equipo">
+          <button type="button" class="tbtn t1" id="tb1" data-attr="hb-equipo-local">Local</button>
+          <button type="button" class="tbtn t2" id="tb2" data-attr="hb-equipo-visitante">Visitante</button>
+        </div>
+        <div class="grp"><span class="lbl">Jugadora (opcional, se borra después de cada evento)</span><div class="dors" id="dors"></div></div>
+        <div id="pad" class="grid" style="gap:14px"></div>
+      </section>
+    </div>
+
+    <div class="grid col2">
+      <section class="card" id="detail" aria-live="polite"></section>
+      <section class="card"><div class="dhead"><span class="lbl">Eventos</span><span class="lbl" id="cnt"></span></div><div class="list" id="list"></div></section>
+      <section class="card"><span class="lbl">Resumen</span><div class="stats" id="stats"></div></section>
+      <details class="card" id="cfg">
+        <summary>Partido, planteles y exportar</summary>
+        <div class="f2">
+          <label><span class="lbl">Equipo local</span><input id="iN1" autocomplete="off"></label>
+          <label><span class="lbl">Equipo visitante</span><input id="iN2" autocomplete="off"></label>
+          <label><span class="lbl">Plantel local (dorsal y nombre, separados por coma)</span><textarea id="iR1" placeholder="1 Pérez, 7 Gómez, 10, 14 Rossi"></textarea></label>
+          <label><span class="lbl">Plantel visitante</span><textarea id="iR2" placeholder="1, 2, 5 Díaz, 9"></textarea></label>
+          <label><span class="lbl">Lugar / torneo</span><input id="iLug" autocomplete="off"></label>
+          <label><span class="lbl">Minutos por tiempo</span><input id="iMin" type="number" inputmode="numeric" min="10" max="40"></label>
+        </div>
+        <div class="acts">
+          <button type="button" class="btn main" id="exCsv" data-attr="hb-exportar-csv">Exportar CSV</button>
+          <button type="button" class="btn" id="exTsv" data-attr="hb-exportar-tsv-profe">Planilla formato profe</button>
+          <button type="button" class="btn" id="exJson" data-attr="hb-exportar-json">JSON</button>
+          <button type="button" class="btn" id="cp" data-attr="hb-copiar">Copiar CSV</button>
+        </div>
+        <p class="note" id="exMsg">La planilla «formato profe» tiene las mismas columnas que la del DT, así se carga igual en la pestaña Jugadas. Los tiempos son del reloj del partido; cada jugada va de 8 s antes a 5 s después del toque, como los clips de 13 s del profe.</p>
+        <textarea class="out" id="out" hidden readonly></textarea>
+        <span class="lbl">Partidos guardados</span>
+        <div class="hist" id="hist"></div>
+        <div class="acts"><button type="button" class="btn" id="nuevo" data-attr="hb-nuevo-partido">Empezar partido nuevo</button></div>
+        <p class="note">Todo se guarda solo en este celular en cada toque, con dos copias (almacenamiento local e IndexedDB). Si cerrás la página, al volver sigue donde estaba, con el reloj corriendo.</p>
+      </details>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button type="button" id="tundo">Deshacer</button></div>
+
+<script>
+{
+/* ===== Configuración del deporte: lo único que cambia entre botoneras (pádel, fútbol, handball) ===== */
+const DEPORTE={id:"handball",nombre:"Handball",
+ grupos:[
+  {t:"Lanzamiento",ev:[{k:"gol",l:"Gol",c:"gol",span:2,res:"Gol",tiro:1},{k:"atajada",l:"Atajada",res:"[No gol]/[Atajada]",tiro:1},{k:"afuera",l:"Afuera",res:"[No gol]/[Afuera]",tiro:1},
+   {k:"desviado",l:"Desviado",res:"[No gol]/[Desviado]",tiro:1},{k:"poste",l:"Palo",res:"[No gol]/[Palo]",tiro:1},{k:"bloqueado",l:"Bloqueado",res:"[No gol]/[Bloqueado]",tiro:1},{k:"penalfav",l:"7 m a favor",otro:"7 m a favor"}]},
+  {t:"Error técnico / táctico",ev:[{k:"perdida",l:"Pérdida",c:"err",err:"Perdida"},{k:"malpase",l:"Mal pase",c:"err",err:"Mal pase"},{k:"camina",l:"Camina",c:"err",err:"Camina"},{k:"pisa",l:"Pisa área",c:"err",err:"Pisa"},
+   {k:"faltaataque",l:"Falta en ataque",c:"err",err:"Full ataque"},{k:"dobles",l:"Dobles",c:"err",err:"Dobles"},{k:"pasivo",l:"Pasivo",c:"err",err:"Pasivo",pas:1},{k:"robo",l:"Robo",def:"Robo"}]},
+  {t:"Sanción y otros",ev:[{k:"amarilla",l:"Amarilla",c:"san",san:"Amarilla",color:"#FBBF24"},{k:"2min",l:"2 min",c:"san",san:"2 min"},{k:"roja",l:"Roja",c:"san",san:"Roja",color:"#F87171"},{k:"tm",l:"Tiempo muerto",otro:"Tiempo muerto"}]}],
+ // detalle opcional, con los nombres de la planilla del profe
+ zonas:{a6:["6-A","6-B","6-C","6-D","6-E"],a9:["9-B","9-C","9-D"]},
+ tipos:["Extremo","Penetración","[Distancia]/[En apoyo]","[Distancia]/[Suspendido]","6 mts","Contrataque"],
+ tiposL:{"[Distancia]/[En apoyo]":"Distancia en apoyo","[Distancia]/[Suspendido]":"Distancia suspendido","6 mts":"Pivote 6 m"},
+ fases:["Ataque","[Contrataque]/[1er oleada]","[Contrataque]/[2da oleada]"],
+ fasesL:{"[Contrataque]/[1er oleada]":"Contraataque 1.ª","[Contrataque]/[2da oleada]":"Contraataque 2.ª"},
+ numerica:["Igualdad","Superioridad","Inferioridad","Sin Arquera"],
+ esquemas:["Progresión","2vs2","Cruce/Permuta","Transformación 1era linea","Individual","7vs6","Bloqueo+pivot"]
+};
+const EVK={};DEPORTE.grupos.forEach(g=>g.ev.forEach(e=>EVK[e.k]=e));
+const KEY="ms-botonera-handball-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const mmss=s=>{s=Math.max(0,Math.round(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const hms=s=>{s=Math.max(0,Math.round(s));return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,"0")).join(":")};
+
+function nuevoPartido(prev){return{id:uid(),creado:new Date().toISOString(),n1:prev?.n1||"Local",n2:prev?.n2||"Visitante",r1:prev?.r1||"",r2:prev?.r2||"",lugar:"",min:prev?.min||30,
+  reloj:{acum:0,desde:null},tiempo:1,eventos:[]}}
+let S={actual:nuevoPartido(),archivo:[]};
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p&&p.actual)S=p}}catch(e){}
+// segunda copia en IndexedDB, como la botonera de pádel (si el navegador borra una, queda la otra)
+function idbOpen(){return new Promise((ok,ko)=>{if(!window.indexedDB)return ko();const r=indexedDB.open("ms_handball_tagger_db",1);r.onupgradeneeded=()=>r.result.createObjectStore("session");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko()})}
+function idbPut(v){idbOpen().then(db=>{const tx=db.transaction("session","readwrite");tx.objectStore("session").put(JSON.parse(JSON.stringify(v)),"current")}).catch(()=>{})}
+function idbGet(){return idbOpen().then(db=>new Promise(ok=>{const r=db.transaction("session","readonly").objectStore("session").get("current");r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})).catch(()=>null)}
+let P=S.actual,team=1,dorsal=null,selId=null,dbRef=null,dbOk=null,dbTimer=null,lastLocal=null;
+try{localStorage.setItem(KEY+"-t","1");lastLocal=new Date()}catch(e){}
+
+/* ===== reloj ===== */
+const segs=()=>P.reloj.acum+(P.reloj.desde?(Date.now()-P.reloj.desde)/1000:0);
+function toggleReloj(){if(P.reloj.desde){P.reloj.acum=segs();P.reloj.desde=null}else P.reloj.desde=Date.now();guardar();pintarTop()}
+function pintarReloj(){$("clk").textContent=mmss(segs());const run=!!P.reloj.desde;$("clock").classList.toggle("run",run);$("clkst").textContent=run?(P.tiempo===1?"1.er tiempo":"2.º tiempo")+" · corre":(segs()>0?"Pausado":"Sin empezar");
+  const pp=$("pp");pp.textContent=run?"❚❚ Pausar":(segs()>0?"▶ Seguir":"▶ Iniciar");pp.classList.toggle("play",!run);
+  $("start").hidden=!(!run&&!P.eventos.length)}
+setInterval(pintarReloj,500);
+
+/* ===== guardado: celular primero, cuenta después ===== */
+function guardar(){S.actual=P;
+  try{localStorage.setItem(KEY,JSON.stringify(S));lastLocal=new Date()}catch(e){lastLocal=null}
+  idbPut(S);
+  pintarSave();
+  if(dbRef){clearTimeout(dbTimer);dbTimer=setTimeout(subir,1200)}}
+async function subir(){if(!dbRef)return;try{await dbRef.doc("hb_"+P.id).set({partido:JSON.parse(JSON.stringify(P)),actualizado:new Date().toISOString(),deporte:DEPORTE.id});dbOk=new Date()}catch(e){dbOk=false}pintarSave()}
+function pintarSave(){const el=$("save");const n=P.eventos.length;
+  if(!lastLocal&&n){el.className="save";el.textContent="Ojo: este navegador no deja guardar. Exportá seguido.";return}
+  const hh=d=>d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false});
+  el.className="save"+(n?" ok":"");
+  el.textContent=n?`${n} ${n===1?"evento":"eventos"} · guardado ${hh(lastLocal)}`+(dbOk instanceof Date?" · celular y cuenta":dbOk===false?" · solo celular (sin señal)":" · en el celular"):"Sin eventos todavía"}
+
+/* ===== planteles ===== */
+function plantel(t){const txt=t===1?P.r1:P.r2;const out=[];String(txt||"").split(/[,\n;]+/).forEach(s=>{const m=s.trim().match(/^(\d{1,3})\s*(.*)$/);if(m)out.push({d:m[1],n:m[2].trim()})});
+  if(!out.length)for(let i=1;i<=20;i++)out.push({d:String(i),n:""});return out}
+function nombreDe(t,d){const p=plantel(t).find(x=>x.d===d);return p&&p.n?p.n:""}
+
+/* ===== pintar ===== */
+function pintarTop(){$("n1").textContent=P.n1;$("n2").textContent=P.n2;$("tb1").textContent=P.n1;$("tb2").textContent=P.n2;
+  $("tb1").setAttribute("aria-pressed",String(team===1));$("tb2").setAttribute("aria-pressed",String(team===2));
+  const g=t=>P.eventos.filter(e=>e.k==="gol"&&e.t===t).length;$("g1").textContent=g(1);$("g2").textContent=g(2);
+  $("h1").setAttribute("aria-pressed",String(P.tiempo===1));$("h2").setAttribute("aria-pressed",String(P.tiempo===2));pintarReloj()}
+function pintarDors(){$("dors").innerHTML=plantel(team).map(p=>`<button type="button" class="dor" data-d="${esc(p.d)}" aria-pressed="${dorsal===p.d}" data-attr="hb-dorsal">${esc(p.d)}${p.n?`<small>${esc(p.n.split(" ")[0])}</small>`:""}</button>`).join("")}
+function pintarPad(){$("pad").innerHTML=DEPORTE.grupos.map(g=>`<div class="grp"><span class="lbl">${esc(g.t)}</span><div class="btns">${g.ev.map(e=>
+  `<button type="button" class="ev ${e.c||""} ${e.span?"span2":""}" data-k="${e.k}" data-attr="hb-evento-${e.k}">${e.color?`<span class="k" style="background:${e.color}"></span>`:""}${esc(e.l)}</button>`).join("")}</div></div>`).join("")}
+function etiqueta(e){const d=EVK[e.k];return d?d.l:e.k}
+function resumenDet(e){const a=[];if(e.zona)a.push(e.zona);if(e.tipo)a.push(DEPORTE.tiposL[e.tipo]||e.tipo);if(e.arco)a.push("arco "+e.arco);if(e.fase&&e.fase!=="Ataque")a.push(DEPORTE.fasesL[e.fase]||e.fase);if(e.num&&e.num!=="Igualdad")a.push(e.num);if(e.esq)a.push(e.esq);if(e.nota)a.push("«"+e.nota+"»");return a.join(" · ")}
+function quien(e){const n=e.t===1?P.n1:P.n2;return n+(e.d?` · ${e.d}${e.nom?" "+e.nom:""}`:"")}
+function pintarLista(){const L=P.eventos.slice().reverse();$("cnt").textContent=P.eventos.length?P.eventos.length+" en total":"";
+  $("list").innerHTML=L.length?L.slice(0,80).map(e=>`<div class="row ${e.id===selId?"sel":""}" data-id="${e.id}"><span class="tm">${e.h}T ${mmss(e.s)}</span>
+   <button type="button" style="all:unset;cursor:pointer;display:grid;gap:2px" data-pick="${e.id}" data-attr="hb-editar-evento"><span class="w"><span class="dot t${e.t}"></span>${esc(etiqueta(e))}</span><span class="d">${esc(quien(e))}${resumenDet(e)?" · "+esc(resumenDet(e)):""}</span></button>
+   <button type="button" class="x" data-del="${e.id}" data-attr="hb-borrar-evento" aria-label="Borrar evento">Borrar</button></div>`).join("")+(L.length>80?`<p class="note">Se muestran los últimos 80. Están todos en la exportación.</p>`:"")
+  :`<p class="empty">Elegí el equipo, opcionalmente la jugadora, y tocá lo que pasó. Cada toque queda guardado con el minuto del reloj.</p>`}
+function pintarStats(){const c=(t,f)=>P.eventos.filter(e=>e.t===t&&f(e)).length;const tiro=e=>!!EVK[e.k]?.tiro;
+  const rows=[["Goles",e=>e.k==="gol"],["Tiros",tiro],["Atajadas recibidas",e=>e.k==="atajada"],["Pérdidas y errores",e=>!!EVK[e.k]?.err],["Robos",e=>e.k==="robo"],["Sanciones",e=>!!EVK[e.k]?.san]];
+  const ef=t=>{const n=c(t,tiro);return n?Math.round(100*c(t,e=>e.k==="gol")/n)+" %":"–"};
+  $("stats").innerHTML=`<span class="h"></span><span class="h v">${esc(P.n1)}</span><span class="h v">${esc(P.n2)}</span>`+rows.map(([l,f])=>`<span>${l}</span><span class="v">${c(1,f)}</span><span class="v">${c(2,f)}</span>`).join("")+`<span>Efectividad</span><span class="v">${ef(1)}</span><span class="v">${ef(2)}</span>`}
+
+/* media cancha: zonas del profe, A a E de izquierda a derecha mirando el arco */
+/* media cancha a escala real: 20 m de ancho, arco de 3 m, área de 6 m y línea de 9 m = cuartos de círculo
+   centrados en cada palo + recta de 3 m en el medio. La de 9 m corta los laterales a ~3 m del fondo. */
+function cancha(sel){const K=20,HM=13,W=20*K,H=HM*K,PO=1.5;
+  const X=x=>((x+10)*K).toFixed(1),Y=y=>(y*K).toFixed(1);
+  const dist=(x,y)=>Math.abs(x)<=PO?y:Math.hypot(Math.abs(x)-PO,y);
+  // distancia desde el centro del arco por el rayo de ángulo a hasta la línea «D» de radio r, recortada a la cancha
+  const ray=(a,r)=>{const c=Math.cos(a),sn=Math.sin(a);let lo=0,hi=40;for(let k=0;k<40;k++){const m=(lo+hi)/2;if(dist(m*c,m*sn)<r)lo=m;else hi=m}
+    let t=lo;const tx=Math.abs(c)>1e-6?10/Math.abs(c):1e9,ty=sn>1e-6?HM/sn:1e9;t=Math.min(t,tx,ty);return[t*c,t*sn]};
+  const sector=(r1,r2,a1,a2)=>{const n=24,pts=[];for(let k=0;k<=n;k++)pts.push(ray(a1+(a2-a1)*k/n,r2));for(let k=n;k>=0;k--)pts.push(ray(a1+(a2-a1)*k/n,r1));
+    return"M"+pts.map(p=>X(p[0])+" "+Y(p[1])).join("L")+"Z"};
+  const linea=r=>{const pts=[];for(let k=0;k<=80;k++){const a=Math.PI-Math.PI*k/80;const p=ray(a,r);if(dist(p[0],p[1])>r-0.05)pts.push(p)}return"M"+pts.map(p=>X(p[0])+" "+Y(p[1])).join("L")};
+  const mid=(r1,r2,a1,a2)=>ray((a1+a2)/2,(r1+r2)/2);
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Zona del lanzamiento">`;
+  s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="var(--court)"/>`;
+  const PI=Math.PI,zon=[];
+  // 6 m: A y E extremos (hasta el lateral), B C D entre la línea de 6 y la de 9
+  const cortes=[PI,PI*0.80,PI*0.60,PI*0.40,PI*0.20,0];
+  DEPORTE.zonas.a6.forEach((z,i)=>{const ext=i===0||i===4;zon.push({v:"[6 mts]/["+z+"]",z,r1:6,r2:ext?14:9,a1:cortes[i],a2:cortes[i+1]})});
+  const c9=[PI*0.80,PI*0.60,PI*0.40,PI*0.20];
+  DEPORTE.zonas.a9.forEach((z,i)=>zon.push({v:"[9 mts]/["+z+"]",z,r1:9,r2:14,a1:c9[i],a2:c9[i+1]}));
+  zon.forEach(o=>{const on=sel===o.v;const m=o.z==="6-C"?[0,8.35]:mid(o.r1,Math.min(o.r2,o.z.startsWith("9")?12.5:o.r2===14?9:o.r2),o.a1,o.a2);
+    s+=`<path class="z ${on?"on":""}" d="${sector(o.r1,o.r2,o.a1,o.a2)}" data-z="${o.v}" data-attr="hb-zona"/><text class="zt ${on?"on":""}" x="${X(m[0])}" y="${Y(m[1])}">${o.z}</text>`});
+  // líneas en tiza
+  s+=`<path d="${linea(6)}" fill="none" stroke="var(--chalk)" stroke-width="3"/>`;
+  s+=`<path d="${linea(9)}" fill="none" stroke="var(--chalk)" stroke-width="2.5" stroke-dasharray="10 8"/>`;
+  s+=`<rect x="1" y="1" width="${W-2}" height="${H+4}" fill="none" stroke="var(--chalk)" stroke-width="2.5"/>`;
+  s+=`<rect x="${X(-PO)}" y="0" width="${3*K}" height="7" fill="var(--chalk)"/>`;
+  const on7=sel==="7 mts";
+  s+=`<rect class="z ${on7?"on":""}" x="${X(-1.25)}" y="${Y(7)-10}" width="${2.5*K}" height="20" rx="10" style="stroke:var(--chalk)" data-z="7 mts" data-attr="hb-zona"/><text class="zt ${on7?"on":""}" x="${X(0)}" y="${Y(7)}">7 m</text>`;
+  return s+`</svg>`}
+function chips(campo,vals,e,labels){return`<div class="chips">${vals.map(v=>`<button type="button" class="chip" data-f="${campo}" data-v="${esc(v)}" aria-pressed="${e[campo]===v}" data-attr="hb-detalle-${campo}">${esc((labels&&labels[v])||v)}</button>`).join("")}</div>`}
+function pintarDetalle(){const el=$("detail");const e=P.eventos.find(x=>x.id===selId);
+  if(!e){el.innerHTML=`<span class="lbl">Detalle del último evento</span><p class="empty">Después de cada evento podés sumar, si te da el tiempo, la zona del tiro, el tipo y la fase, con las mismas categorías de la planilla del profe. Si no, se guarda igual.</p>`+cancha("");return}
+  const d=EVK[e.k]||{};let h=`<div class="dhead"><b><span class="dot t${e.t}"></span>${esc(etiqueta(e))}</b><span class="lbl">${e.h}T ${mmss(e.s)} · ${esc(quien(e))}</span></div>`;
+  h+=`<div class="chips"><span class="lbl" style="align-self:center">Jugadora</span>${plantel(e.t).slice(0,40).map(p=>`<button type="button" class="chip" data-f="d" data-v="${esc(p.d)}" aria-pressed="${e.d===p.d}" data-attr="hb-detalle-dorsal">${esc(p.d)}</button>`).join("")}</div>`;
+  if(d.tiro){h+=`<span class="lbl">Zona del lanzamiento</span><div class="fig">${cancha(e.zona||"")}</div>`;
+    if(d.pen)h+=`<span class="lbl">Resultado del penal</span>`+chips("res",["Gol","[No gol]/[Atajada]","[No gol]/[Afuera]","[No gol]/[Palo]"],e,{"[No gol]/[Atajada]":"Atajada","[No gol]/[Afuera]":"Afuera","[No gol]/[Palo]":"Palo"});
+    h+=`<span class="lbl">Tipo de lanzamiento</span>`+chips("tipo",DEPORTE.tipos,e,DEPORTE.tiposL);
+    h+=`<span class="lbl">Zona del arco</span><div class="arco">${["Arriba","Medio","Abajo"].flatMap(f=>[1,2,3].map(c=>{const v=`[${f}]/[${c}]`;return`<button type="button" data-f="arco" data-v="${v}" aria-pressed="${e.arco===v}" aria-label="${f} ${c}" data-attr="hb-detalle-arco"></button>`})).join("")}</div>`}
+  if(!d.san&&!d.otro){h+=`<span class="lbl">Fase</span>`+chips("fase",DEPORTE.fases,e,DEPORTE.fasesL)+`<span class="lbl">Condición numérica</span>`+chips("num",DEPORTE.numerica,e);
+    if(d.tiro||d.err)h+=`<span class="lbl">Esquema de ataque</span>`+chips("esq",DEPORTE.esquemas,e,{"Transformación 1era linea":"Transformación 1.ª línea"})}
+  h+=`<label style="display:grid;gap:4px"><span class="lbl">Nota</span><input id="nota" value="${esc(e.nota||"")}" placeholder="ej.: ver jugada, roja a la 9" autocomplete="off" data-attr="hb-detalle-nota"></label>`;
+  h+=`<div class="acts"><button type="button" class="btn" id="listo" data-attr="hb-detalle-listo">Listo</button></div>`;
+  el.innerHTML=h;
+  const ni=$("nota");if(ni)ni.oninput=()=>{e.nota=ni.value;guardarSuave()}}
+let suave=null;function guardarSuave(){clearTimeout(suave);suave=setTimeout(()=>{guardar();pintarLista()},500)}
+function pintar(){pintarTop();pintarDors();pintarLista();pintarDetalle();pintarStats();pintarCfg();pintarSave()}
+
+/* ===== acciones ===== */
+let tTimer=null,lastAdded=null;
+function marcar(k){const d=EVK[k];if(!d)return;
+  if(!P.reloj.desde&&segs()===0){P.reloj.desde=Date.now()}// arranca el reloj con el primer evento
+  const e={id:uid(),k,t:team,d:dorsal||"",nom:dorsal?nombreDe(team,dorsal):"",s:Math.round(segs()),h:P.tiempo,hora:new Date().toISOString(),zona:d.pen?"7 mts":"",fase:"",num:"",tipo:"",arco:"",esq:"",res:d.res||"",nota:""};
+  P.eventos.push(e);selId=e.id;lastAdded=e.id;dorsal=null;
+  try{navigator.vibrate&&navigator.vibrate(k==="gol"?[40,40,80]:25)}catch(x){}
+  const btn=document.querySelector(`.ev[data-k="${k}"]`);if(btn){btn.classList.remove("flash");void btn.offsetWidth;btn.classList.add("flash")}
+  if(k==="gol"){const bd=document.querySelector(".board"),c=team===1?"golazo":"golazo2";bd.classList.remove("golazo","golazo2");void bd.offsetWidth;bd.classList.add(c);bd.onanimationend=ev=>{if(ev.target===bd)bd.classList.remove("golazo","golazo2")};
+    setTimeout(()=>{const g=$("g"+e.t);g.classList.remove("bump");void g.offsetWidth;g.classList.add("bump")},0)}
+  guardar();pintar();
+  $("tmsg").textContent=`${etiqueta(e)} · ${quien(e)} · ${mmss(e.s)}`;const ts=$("toast");ts.hidden=true;void ts.offsetWidth;ts.hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>$("toast").hidden=true,3500)}
+function borrar(id){P.eventos=P.eventos.filter(e=>e.id!==id);if(selId===id)selId=P.eventos.length?P.eventos[P.eventos.length-1].id:null;guardar();pintar()}
+function deshacer(){const e=P.eventos[P.eventos.length-1];if(e)borrar(e.id);$("toast").hidden=true}
+
+document.addEventListener("click",ev=>{const b=ev.target.closest("button,[data-z]");if(!b)return;
+  if(b.dataset.k){marcar(b.dataset.k);return}
+  if(b.dataset.d!==undefined&&b.classList.contains("dor")){dorsal=dorsal===b.dataset.d?null:b.dataset.d;pintarDors();return}
+  if(b.dataset.z){const e=P.eventos.find(x=>x.id===selId);if(e){e.zona=e.zona===b.dataset.z?"":b.dataset.z;guardar();pintarDetalle();pintarLista()}return}
+  if(b.dataset.f){const e=P.eventos.find(x=>x.id===selId);if(!e)return;const f=b.dataset.f,v=b.dataset.v;
+    if(f==="d"){e.d=e.d===v?"":v;e.nom=e.d?nombreDe(e.t,e.d):""}else e[f]=e[f]===v?"":v;
+    guardar();pintar();return}
+  if(b.dataset.pick){selId=b.dataset.pick;pintarDetalle();pintarLista();$("detail").scrollIntoView({block:"nearest",behavior:"smooth"});return}
+  if(b.dataset.del){if(b.classList.contains("armed"))borrar(b.dataset.del);else{b.classList.add("armed");b.textContent="¿Seguro?";setTimeout(()=>{b.classList.remove("armed");b.textContent="Borrar"},2500)}return}
+  if(b.dataset.hist){abrirHist(b.dataset.hist,b);return}
+  switch(b.id){
+   case"tb1":team=1;dorsal=null;pintarTop();pintarDors();break;
+   case"tb2":team=2;dorsal=null;pintarTop();pintarDors();break;
+   case"clock":case"pp":toggleReloj();break;
+   case"arrancar":{const a=$("sN1").value.trim(),c=$("sN2").value.trim();if(a)P.n1=a;if(c)P.n2=c;P.tiempo=1;P.reloj={acum:0,desde:Date.now()};guardar();pintar();break}
+   case"h1":P.tiempo=1;guardar();pintarTop();break;
+   case"h2":if(P.tiempo!==2){P.tiempo=2;P.reloj.acum=Math.max(P.min*60,P.reloj.desde?0:0);P.reloj.desde=null}guardar();pintarTop();break;
+   case"h1x":break;
+   case"adj-":case"adj+":{const d=b.id==="adj+"?10:-10;P.reloj.acum=Math.max(0,P.reloj.acum+d);guardar();pintarReloj();break}
+   case"undo":case"tundo":deshacer();break;
+   case"listo":selId=null;pintarDetalle();pintarLista();window.scrollTo({top:0,behavior:"smooth"});break;
+   case"exCsv":exportar("csv");break;case"exTsv":exportar("tsv");break;case"exJson":exportar("json");break;
+   case"cp":copiar();break;
+   case"nuevo":if(b.classList.contains("armed")){archivar();b.classList.remove("armed");b.textContent="Empezar partido nuevo"}else{b.classList.add("armed");b.textContent="¿Seguro? Este queda en Partidos guardados";setTimeout(()=>{b.classList.remove("armed");b.textContent="Empezar partido nuevo"},4000)}break}
+});
+
+/* ===== configuración e historial ===== */
+const campos=[["iN1","n1"],["iN2","n2"],["iR1","r1"],["iR2","r2"],["iLug","lugar"],["iMin","min"]];
+function pintarCfg(){campos.forEach(([i,k])=>{const el=$(i);if(document.activeElement!==el)el.value=P[k]??""});
+  $("hist").innerHTML=S.archivo.length?S.archivo.slice().reverse().map(p=>`<div class="row"><span><span class="w" style="font-size:14px">${esc(p.n1)} ${p.eventos.filter(e=>e.k==="gol"&&e.t===1).length}–${p.eventos.filter(e=>e.k==="gol"&&e.t===2).length} ${esc(p.n2)}</span><span class="d" style="display:block">${new Date(p.creado).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${p.eventos.length} eventos</span></span><button type="button" class="x" data-hist="${p.id}" data-attr="hb-abrir-guardado">Abrir</button></div>`).join(""):`<p class="empty">Todavía no hay otros partidos.</p>`}
+campos.forEach(([i,k])=>$(i).addEventListener("input",()=>{let v=$(i).value;if(k==="min")v=Math.max(10,Math.min(40,parseInt(v)||30));P[k]=v;guardar();pintarTop();pintarDors();pintarStats()}));
+function archivar(){if(P.eventos.length)S.archivo.push(P);P=nuevoPartido(P);S.actual=P;selId=null;dorsal=null;guardar();pintar()}
+function abrirHist(id,b){if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="¿Abrir?";setTimeout(()=>{b.classList.remove("armed");b.textContent="Abrir"},2500);return}
+  const i=S.archivo.findIndex(p=>p.id===id);if(i<0)return;const p=S.archivo.splice(i,1)[0];if(P.eventos.length)S.archivo.push(P);P=p;selId=null;guardar();pintar()}
+
+/* ===== exportar ===== */
+const csvq=v=>{v=String(v??"");return/[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+function filas(){return P.eventos.map((e,i)=>{const d=EVK[e.k]||{};return{nr:i+1,tiempo:e.h,reloj:mmss(e.s),segundo:e.s,hora:e.hora,equipo:e.t===1?P.n1:P.n2,dorsal:e.d,nombre:e.nom,evento:etiqueta(e),
+  resultado:d.tiro?(e.res||d.res||""):"",zona_lanzamiento:e.zona,tipo_lanzamiento:e.tipo,zona_arco:e.arco,fase:e.fase,condicion_numerica:e.num,esquema:e.esq,error:d.err||"",sancion:d.san||"",nota:e.nota}})}
+function aCSV(){const F=filas();const H=["nr","tiempo","reloj","segundo","hora","equipo","dorsal","nombre","evento","resultado","zona_lanzamiento","tipo_lanzamiento","zona_arco","fase","condicion_numerica","esquema","error","sancion","nota"];
+  return"﻿"+[H.join(",")].concat(F.map(f=>H.map(h=>csvq(f[h])).join(","))).join("\n")}
+function aTSV(){const H=["Partido","Nr","D ","Start","End","Equipo","Deportista","FASE","CONDICIÓN NUEMRICA","VALORACIÓN","RESULTADO","PENAL","GOLPE FRANCO","ERROR TEC - TAC","ZONA ARCO","TIPO LANZAMIENTO","ZONA LANZAMIENTO","ESQUEMA ATAQUE","SITUACIONES","ASISTENCIA","ACCIÓN PREVIA","ÚLTIMOS 8'","ARQUERA","DEFENSA","ACCIÓN DEFENSIVA","OBSERVACIÓN","SANCIONES / TTO","PASIVO","Comentario"];
+  const fecha=new Date(P.creado).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"});const part=`${P.n1} - ${P.n2}, ${fecha}`;const cl=s=>String(s??"").replace(/[\t\n]/g," ");
+  const rows=P.eventos.map((e,i)=>{const d=EVK[e.k]||{};const com=[d.otro||"",d.def?"Robo":"",e.nota||""].filter(Boolean).join(" - ");
+    const r={"Partido":part,"Nr":i+1,"D ":"","Start":hms(e.s-8),"End":hms(e.s+5),"Equipo":e.t===1?P.n1:P.n2,"Deportista":e.d?(e.d+(e.nom?" "+e.nom:"")):"NINGUNO","FASE":e.fase||(d.tiro||d.err?"Ataque":""),
+     "CONDICIÓN NUEMRICA":e.num||(d.tiro||d.err?"Igualdad":""),"VALORACIÓN":"","RESULTADO":d.tiro?(e.res||d.res||""):"","PENAL":String(e.zona==="7 mts"||!!d.pen),"GOLPE FRANCO":"false","ERROR TEC - TAC":d.err&&!d.pas?d.err:"",
+     "ZONA ARCO":e.arco,"TIPO LANZAMIENTO":e.tipo,"ZONA LANZAMIENTO":e.zona,"ESQUEMA ATAQUE":e.esq,"SITUACIONES":"","ASISTENCIA":"NINGUNO","ACCIÓN PREVIA":"","ÚLTIMOS 8'":String(e.h===2&&e.s>=P.min*120-480),
+     "ARQUERA":"NINGUNO","DEFENSA":"","ACCIÓN DEFENSIVA":d.def||"","OBSERVACIÓN":"false","SANCIONES / TTO":d.san||"","PASIVO":String(!!d.pas),"Comentario":com};
+    return H.map(h=>cl(r[h])).join("\t")});
+  return[H.join("\t")].concat(rows).join("\n")}
+function nombreArch(ext){const f=new Date(P.creado).toISOString().slice(0,10);const s=(P.n1+"-vs-"+P.n2).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");return`handball_${s}_${f}.${ext}`}
+let dl=null;
+async function exportar(tipo){const msg=$("exMsg");if(!P.eventos.length){msg.textContent="Todavía no hay eventos para exportar.";return}
+  const data=tipo==="csv"?aCSV():tipo==="tsv"?aTSV():JSON.stringify({deporte:DEPORTE.id,partido:P},null,1);
+  const fn=nombreArch(tipo==="tsv"?"txt":tipo);
+  if(!dl){try{dl=await window.claude?.use?.("downloads")}catch(e){dl=null}}
+  if(dl){try{await dl.save({filename:fn,data});msg.textContent=`Listo: ${fn}`;return}catch(e){if(e&&e.code==="declined"){msg.textContent="Cancelado.";return}}}
+  if(!window.claude){try{const mime=tipo==="json"?"application/json":"text/csv";const file=new File([data],fn,{type:mime+";charset=utf-8"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn});msg.textContent=`Listo: ${fn}`;return}
+      const u=URL.createObjectURL(file);const a=document.createElement("a");a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg.textContent=`Descargado: ${fn}`;return}
+    catch(e){if(e&&e.name==="AbortError"){msg.textContent="Cancelado.";return}}}
+  const o=$("out");o.hidden=false;o.value=tipo==="csv"?data.replace(/^﻿/,""):data;o.focus();o.select();
+  msg.textContent="Acá no se puede descargar. Copiá el texto de abajo (o tocá «Copiar CSV») y pegalo en un mail o en Notas."}
+async function copiar(){const msg=$("exMsg");try{await navigator.clipboard.writeText(aCSV().replace(/^﻿/,""));msg.textContent="CSV copiado. Pegalo en Notas, WhatsApp o un mail."}
+  catch(e){const o=$("out");o.hidden=false;o.value=aCSV().replace(/^﻿/,"");o.focus();o.select();msg.textContent="No pude copiar solo: el texto quedó seleccionado abajo, copialo a mano."}}
+
+/* ===== arranque ===== */
+pintarPad();if(P.eventos.length)selId=null;pintar();
+idbGet().then(v=>{if(v&&v.actual&&(v.actual.eventos||[]).length&&!P.eventos.length&&!P.reloj.desde&&segs()===0){S=v;P=S.actual;guardar();pintar()}});
+(async()=>{try{const db=await window.claude?.use?.("db");const user=await window.claude?.use?.("user");if(!db||!user)return;const id=await user.id();if(!id)return;
+  dbRef=db.collection("data/users/"+id);
+  // si este celular no tiene nada, recupero el último partido de la cuenta
+  if(!P.eventos.length&&!S.archivo.length){const snap=await dbRef.get();const docs=snap.docs.map(d=>d.data()).filter(d=>d&&d.partido&&d.deporte===DEPORTE.id&&(d.partido.eventos||[]).length).sort((a,b)=>String(b.actualizado).localeCompare(String(a.actualizado)));
+    // solo si mientras tanto no se empezó nada en este celular
+    if(docs.length&&!P.eventos.length&&!P.reloj.desde&&segs()===0){P=docs[0].partido;S.actual=P;S.archivo=docs.slice(1,20).map(d=>d.partido);guardar();pintar();return}}
+  if(P.eventos.length)subir();}catch(e){dbRef=null}})();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(dbRef)subir()}});
+}
+</script>
+
+</body></html>

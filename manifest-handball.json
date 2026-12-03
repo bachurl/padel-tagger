@@ -1,0 +1,11 @@
+{
+  "name": "MetricSports · Botonera Handball",
+  "short_name": "Handball Tagger",
+  "description": "Botonera en vivo para marcar eventos de handball con las categorías de la planilla del DT.",
+  "start_url": "./handball.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#181818",
+  "theme_color": "#181818",
+  "icons": [{"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
