@@ -58,7 +58,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .save.ok{color:var(--ok)}
 /* cuerpo */
 .grid{display:grid;gap:12px}
-@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}.col2{position:sticky;top:110px}}
+@media(min-width:900px){#layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.col2{position:sticky;top:110px;max-height:calc(100vh - 120px);overflow-y:auto}}
+@media(min-width:1180px){.btns{grid-template-columns:repeat(4,minmax(0,1fr))}.ev{min-height:72px;font-size:20px}.ev.gol{font-size:30px}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:12px;display:grid;gap:10px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tbtn{border:2px solid var(--line2);background:var(--s2);border-radius:16px;min-height:52px;font:900 20px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,7 +71,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .dor small{display:block;font:500 9px Archivo,sans-serif;color:inherit;opacity:.7;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grp{display:grid;gap:6px}
 .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.ev{min-height:58px;border-radius:14px;border:1px solid var(--line2);background:var(--s2);overflow-wrap:anywhere;font:700 17px/1.02 "Barlow Condensed",sans-serif;text-transform:uppercase;padding:4px;display:grid;place-items:center;text-align:center}
+.ev{min-height:58px;border-radius:14px;border:1px solid var(--line2);background:var(--s2);overflow-wrap:normal;word-break:normal;hyphens:none;font:700 clamp(14px,1.6vw + 8px,20px)/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;padding:4px;display:grid;place-items:center;text-align:center}
 .ev{transition:transform .08s,filter .08s}
 .ev:active{transform:scale(.9);filter:brightness(1.35)}
 .ev.flash{animation:flash .6s ease-out}
@@ -168,7 +169,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <button type="button" class="btn main big" id="arrancar" data-attr="hb-empezar-partido">▶ Empezar partido</button>
     <p class="note">Arranca el reloj del 1.er tiempo. Los dorsales y el resto se cargan después en «Partido, planteles y exportar», o se marca sin dorsal.</p>
   </section>
-  <div class="grid" style="margin-top:12px">
+  <div class="grid" id="layout" style="margin-top:12px">
     <div class="grid">
       <section class="card" aria-label="Botonera">
         <div class="seg" role="group" aria-label="Equipo">
