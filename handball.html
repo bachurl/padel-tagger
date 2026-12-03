@@ -130,6 +130,7 @@ textarea{min-height:64px}
 .start{margin-bottom:0;border-color:var(--accent)}
 .sth{font:900 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
 .btn.big{min-height:60px;font-size:20px}
+.cierre{border-color:var(--danger);margin-bottom:12px}
 .chip.play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--ink);color:var(--page);border-radius:999px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;font-weight:600;max-width:calc(100% - 24px);box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .toast button{background:var(--page);color:var(--ink);border:0;border-radius:999px;padding:6px 12px;font-weight:700;white-space:nowrap;flex:0 0 auto}
@@ -161,7 +162,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <button type="button" class="chip" id="adj-" data-attr="hb-reloj-menos">−10 s</button>
       <button type="button" class="chip" id="adj+" data-attr="hb-reloj-mas">+10 s</button>
       <button type="button" class="chip" id="undo" data-attr="hb-deshacer">Deshacer</button>
+      <button type="button" class="chip" id="cerrar" data-attr="hb-cerrar-partido">Cerrar partido</button>
+      <button type="button" class="chip" id="verHist" data-attr="hb-ver-historial">Partidos guardados</button>
   </div>
+  <section class="card cierre" id="cierre" hidden>
+    <b class="sth">¿Cerrar este partido?</b>
+    <p class="note" id="cierreTxt"></p>
+    <div class="acts">
+      <button type="button" class="btn" id="cExp" data-attr="hb-cerrar-exportar">Exportar CSV antes</button>
+      <button type="button" class="btn main" id="cOk" data-attr="hb-cerrar-confirmar">Cerrar y empezar uno nuevo</button>
+      <button type="button" class="btn" id="cNo" data-attr="hb-cerrar-cancelar">Cancelar</button>
+    </div>
+    <p class="note" id="cMsg"></p>
+  </section>
 
   <section class="card start" id="start" hidden>
     <b class="sth">Partido nuevo</b>
@@ -203,7 +216,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
         </div>
         <p class="note" id="exMsg">La planilla «formato profe» tiene las mismas columnas que la del DT, así se carga igual en la pestaña Jugadas. Los tiempos son del reloj del partido; cada jugada va de 8 s antes a 5 s después del toque, como los clips de 13 s del profe.</p>
         <textarea class="out" id="out" hidden readonly></textarea>
-        <span class="lbl">Partidos guardados</span>
+        <span class="lbl">Partidos guardados (historial)</span>
         <div class="hist" id="hist"></div>
         <div class="acts"><button type="button" class="btn" id="nuevo" data-attr="hb-nuevo-partido">Empezar partido nuevo</button></div>
         <p class="note">Todo se guarda solo en este celular en cada toque, con dos copias (almacenamiento local e IndexedDB). Si cerrás la página, al volver sigue donde estaba, con el reloj corriendo.</p>
@@ -383,6 +396,11 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button,[data-z
    case"adj-":case"adj+":{const d=b.id==="adj+"?10:-10;P.reloj.acum=Math.max(0,P.reloj.acum+d);guardar();pintarReloj();break}
    case"undo":case"tundo":deshacer();break;
    case"listo":selId=null;pintarDetalle();pintarLista();window.scrollTo({top:0,behavior:"smooth"});break;
+   case"cerrar":{const n=P.eventos.length;$("cierreTxt").textContent=n?`Tiene ${n} ${n===1?"evento":"eventos"} (${$("g1").textContent}–${$("g2").textContent}). No se borra: queda en «Partidos guardados» y lo podés volver a abrir o exportar cuando quieras.`:"No tiene eventos. Se reinicia el reloj y arrancás uno nuevo.";$("cMsg").textContent="";$("cierre").hidden=false;$("cierre").scrollIntoView({block:"nearest",behavior:"smooth"});break}
+   case"verHist":$("cfg").open=true;$("hist").scrollIntoView({block:"center",behavior:"smooth"});break;
+   case"cNo":$("cierre").hidden=true;break;
+   case"cExp":exportar("csv").then(()=>{$("cMsg").textContent=$("exMsg").textContent});break;
+   case"cOk":if(P.reloj.desde){P.reloj.acum=segs();P.reloj.desde=null}archivar();$("cierre").hidden=true;window.scrollTo({top:0,behavior:"smooth"});break;
    case"exCsv":exportar("csv");break;case"exTsv":exportar("tsv");break;case"exJson":exportar("json");break;
    case"cp":copiar();break;
    case"nuevo":if(b.classList.contains("armed")){archivar();b.classList.remove("armed");b.textContent="Empezar partido nuevo"}else{b.classList.add("armed");b.textContent="¿Seguro? Este queda en Partidos guardados";setTimeout(()=>{b.classList.remove("armed");b.textContent="Empezar partido nuevo"},4000)}break}
@@ -390,7 +408,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button,[data-z
 
 /* ===== configuración e historial ===== */
 const campos=[["iN1","n1"],["iN2","n2"],["iR1","r1"],["iR2","r2"],["iLug","lugar"],["iMin","min"]];
-function pintarCfg(){campos.forEach(([i,k])=>{const el=$(i);if(document.activeElement!==el)el.value=P[k]??""});
+function pintarCfg(){$("verHist").textContent=`Partidos guardados (${S.archivo.length})`;campos.forEach(([i,k])=>{const el=$(i);if(document.activeElement!==el)el.value=P[k]??""});
   $("hist").innerHTML=S.archivo.length?S.archivo.slice().reverse().map(p=>`<div class="row"><span><span class="w" style="font-size:14px">${esc(p.n1)} ${p.eventos.filter(e=>e.k==="gol"&&e.t===1).length}–${p.eventos.filter(e=>e.k==="gol"&&e.t===2).length} ${esc(p.n2)}</span><span class="d" style="display:block">${new Date(p.creado).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} · ${p.eventos.length} eventos</span></span><button type="button" class="x" data-hist="${p.id}" data-attr="hb-abrir-guardado">Abrir</button></div>`).join(""):`<p class="empty">Todavía no hay otros partidos.</p>`}
 campos.forEach(([i,k])=>$(i).addEventListener("input",()=>{let v=$(i).value;if(k==="min")v=Math.max(10,Math.min(40,parseInt(v)||30));P[k]=v;guardar();pintarTop();pintarDors();pintarStats()}));
 function archivar(){if(P.eventos.length)S.archivo.push(P);P=nuevoPartido(P);S.actual=P;selId=null;dorsal=null;guardar();pintar()}
