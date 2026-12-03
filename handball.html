@@ -76,6 +76,9 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .mv:disabled{opacity:.3}
 .mv.del{color:var(--danger);font-size:14px}
 .dadd{display:flex;gap:4px;flex:0 0 auto}
+.ajr{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:-4px 0 10px}
+.ajr input{width:96px;height:40px;text-align:center;font:700 20px "Barlow Condensed",sans-serif;padding:0 6px}
+.ajr .note{flex-basis:100%;text-align:center;margin:0}
 .dadd input{width:70px;height:46px;text-align:center;font:700 18px "Barlow Condensed",sans-serif;padding:0 6px}
 .dor small{display:block;font:500 9px Archivo,sans-serif;color:inherit;opacity:.7;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grp{display:grid;gap:6px}
@@ -170,9 +173,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <button type="button" class="chip" id="h2" data-attr="hb-tiempo-2">2.º tiempo</button>
       <button type="button" class="chip" id="adj-" data-attr="hb-reloj-menos">−10 s</button>
       <button type="button" class="chip" id="adj+" data-attr="hb-reloj-mas">+10 s</button>
+      <button type="button" class="chip" id="ajReloj" data-attr="hb-ajustar-reloj">Ajustar reloj</button>
       <button type="button" class="chip" id="undo" data-attr="hb-deshacer">Deshacer</button>
       <button type="button" class="chip" id="cerrar" data-attr="hb-cerrar-partido">Cerrar partido</button>
       <button type="button" class="chip" id="verHist" data-attr="hb-ver-historial">Partidos guardados</button>
+  </div>
+  <div class="ajr" id="ajrF" hidden>
+      <input id="ajrI" inputmode="numeric" placeholder="mm:ss" aria-label="Minuto real del partido" autocomplete="off">
+      <button type="button" class="chip play" id="ajrOk" data-attr="hb-ajustar-reloj-aplicar">Aplicar</button>
+      <button type="button" class="chip" id="ajrNo" data-attr="hb-ajustar-reloj-cancelar">Cancelar</button>
+      <p class="note" id="ajrMsg">Escribí el minuto que marca el tablero ahora. Los eventos de este tiempo ya cargados se corren lo mismo.</p>
   </div>
   <section class="card cierre" id="cierre" hidden>
     <b class="sth">¿Cerrar este partido?</b>
@@ -298,7 +308,7 @@ function pintarSave(){const el=$("save");const n=P.eventos.length;
 function plantel(t){const txt=t===1?P.r1:P.r2;const out=[];String(txt||"").split(/[,\n;]+/).forEach(s=>{const m=s.trim().match(/^(\d{1,3})\s*(.*)$/);if(m)out.push({d:m[1],n:m[2].trim()})});
   if(txt==null||txt==="")for(let i=1;i<=6;i++)out.push({d:String(i),n:""});return out}
 function guardarPlantel(t,arr){const v=arr.length?arr.map(x=>x.d+(x.n?" "+x.n:"")).join(", "):",";if(t===1)P.r1=v;else P.r2=v;guardar();pintarDors();pintarCfg()}
-let editDors=false,addDors=false;
+let editDors=false,addDors=false;let ajrT=0;
 function nombreDe(t,d){const p=plantel(t).find(x=>x.d===d);return p&&p.n?p.n:""}
 
 /* ===== pintar ===== */
@@ -416,6 +426,15 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button,[data-z
    case"h2":if(P.tiempo!==2){P.tiempo=2;P.reloj.acum=Math.max(P.min*60,P.reloj.desde?0:0);P.reloj.desde=null}guardar();pintarTop();break;
    case"h1x":break;
    case"adj-":case"adj+":{const d=b.id==="adj+"?10:-10;P.reloj.acum=Math.max(0,P.reloj.acum+d);guardar();pintarReloj();break}
+   case"ajReloj":{const f=$("ajrF");f.hidden=ajrT?false:!f.hidden;clearTimeout(ajrT);ajrT=0;if(!f.hidden){$("ajrI").value=mmss(segs());$("ajrMsg").textContent="Escribí el minuto que marca el tablero ahora (por ejemplo 12:30). Los eventos de este tiempo ya cargados se corren lo mismo.";$("ajrI").focus();$("ajrI").select()}break}
+   case"ajrNo":$("ajrF").hidden=true;break;
+   case"ajrOk":{const v=$("ajrI").value.trim().replace(/[.,' ]/g,":");const m=v.match(/^(\d{1,3})(?::(\d{1,2}))?$/);
+     if(!m||(m[2]&&+m[2]>59)){$("ajrMsg").textContent="No entendí ese minuto. Usá mm:ss, por ejemplo 12:30.";break}
+     const nuevo=(+m[1])*60+(+(m[2]||0)),delta=Math.round(nuevo-segs());let n=0;
+     for(const e of P.eventos)if(e.h===P.tiempo){e.s=Math.max(0,e.s+delta);n++}
+     P.reloj.acum=nuevo;if(P.reloj.desde)P.reloj.desde=Date.now();
+     guardar();pintar();
+     $("ajrMsg").textContent=(`Listo: reloj en ${mmss(nuevo)}`+(n?` · ${n} ${n===1?"evento corrido":"eventos corridos"} ${delta>=0?"+":"−"}${mmss(Math.abs(delta))}`:"")+".");clearTimeout(ajrT);ajrT=setTimeout(()=>{$("ajrF").hidden=true;ajrT=0},2500);break}
    case"undo":case"tundo":deshacer();break;
    case"listo":selId=null;pintarDetalle();pintarLista();window.scrollTo({top:0,behavior:"smooth"});break;
    case"cerrar":{const n=P.eventos.length;$("cierreTxt").textContent=n?`Tiene ${n} ${n===1?"evento":"eventos"} (${$("g1").textContent}–${$("g2").textContent}). No se borra: queda en «Partidos guardados» y lo podés volver a abrir o exportar cuando quieras.`:"No tiene eventos. Se reinicia el reloj y arrancás uno nuevo.";$("cMsg").textContent="";$("cierre").hidden=false;$("cierre").scrollIntoView({block:"nearest",behavior:"smooth"});break}
