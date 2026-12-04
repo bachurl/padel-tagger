@@ -135,9 +135,17 @@ textarea{min-height:64px}
 .btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.armed{background:var(--danger);color:#0A0A0A;border-color:var(--danger)}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
-.stats{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:4px 10px;font-size:14px}
+.stats{display:grid;gap:10px;font-size:14px}
+.stg{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:5px 10px;align-items:baseline}
 .stats .h{font:500 10px "Martian Mono",monospace;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
 .stats .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.stats .v.big{font:700 22px/1 "Barlow Condensed",sans-serif}
+#statsCard{scroll-margin-top:140px}
+.schips{display:flex;flex-wrap:wrap;gap:6px}
+.schip{border:1px solid var(--line2);border-radius:999px;padding:4px 10px;font:500 11px "Martian Mono",monospace;letter-spacing:.02em;background:var(--s2)}
+.jt{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(5,minmax(0,.8fr));gap:4px 8px;align-items:baseline;font-size:13px}
+.jt span:nth-child(6n+1){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jt b{font:700 16px "Barlow Condensed",sans-serif}.jt i{font-style:normal;color:var(--ink2);font-size:12px}
 .empty{color:var(--ink2);font-size:14px}
 .start{margin-bottom:0;border-color:var(--accent)}
 .sth{font:900 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase}
@@ -176,6 +184,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
       <button type="button" class="chip" id="ajReloj" data-attr="hb-ajustar-reloj">Ajustar reloj</button>
       <button type="button" class="chip" id="undo" data-attr="hb-deshacer">Deshacer</button>
       <button type="button" class="chip" id="cerrar" data-attr="hb-cerrar-partido">Cerrar partido</button>
+      <button type="button" class="chip" id="verStats" data-attr="hb-ver-estadisticas">Estadísticas</button>
       <button type="button" class="chip" id="verHist" data-attr="hb-ver-historial">Partidos guardados</button>
   </div>
   <div class="ajr" id="ajrF" hidden>
@@ -215,8 +224,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
     <div class="grid col2">
       <section class="card" id="detail" aria-live="polite"></section>
+      <section class="card" id="statsCard"><span class="lbl">Estadísticas en vivo</span><div class="stats" id="stats"></div></section>
       <section class="card"><div class="dhead"><span class="lbl">Eventos</span><span class="lbl" id="cnt"></span></div><div class="list" id="list"></div></section>
-      <section class="card"><span class="lbl">Resumen</span><div class="stats" id="stats"></div></section>
       <details class="card" id="cfg">
         <summary>Partido, planteles y exportar</summary>
         <div class="f2">
@@ -289,7 +298,7 @@ function toggleReloj(){if(P.reloj.desde){P.reloj.acum=segs();P.reloj.desde=null}
 function pintarReloj(){$("clk").textContent=mmss(segs());const run=!!P.reloj.desde;$("clock").classList.toggle("run",run);$("clkst").textContent=run?(P.tiempo===1?"1.er tiempo":"2.º tiempo")+" · corre":(segs()>0?"Pausado":"Sin empezar");
   const pp=$("pp");pp.textContent=run?"❚❚ Pausar":(segs()>0?"▶ Seguir":"▶ Iniciar");pp.classList.toggle("play",!run);
   $("start").hidden=!(!run&&!P.eventos.length)}
-setInterval(pintarReloj,500);
+setInterval(pintarReloj,500);setInterval(pintarStats,15000);
 
 /* ===== guardado: celular primero, cuenta después ===== */
 function guardar(){S.actual=P;
@@ -333,10 +342,42 @@ function pintarLista(){const L=P.eventos.slice().reverse();$("cnt").textContent=
    <button type="button" style="all:unset;cursor:pointer;display:grid;gap:2px" data-pick="${e.id}" data-attr="hb-editar-evento"><span class="w"><span class="dot t${e.t}"></span>${esc(etiqueta(e))}</span><span class="d">${esc(quien(e))}${resumenDet(e)?" · "+esc(resumenDet(e)):""}</span></button>
    <button type="button" class="x" data-del="${e.id}" data-attr="hb-borrar-evento" aria-label="Borrar evento">Borrar</button></div>`).join("")+(L.length>80?`<p class="note">Se muestran los últimos 80. Están todos en la exportación.</p>`:"")
   :`<p class="empty">Elegí el equipo, opcionalmente la jugadora, y tocá lo que pasó. Cada toque queda guardado con el minuto del reloj.</p>`}
-function pintarStats(){const c=(t,f)=>P.eventos.filter(e=>e.t===t&&f(e)).length;const tiro=e=>!!EVK[e.k]?.tiro;
-  const rows=[["Goles",e=>e.k==="gol"],["Tiros",tiro],["Atajadas recibidas",e=>e.k==="atajada"],["Pérdidas y errores",e=>!!EVK[e.k]?.err],["Robos",e=>e.k==="robo"],["Sanciones",e=>!!EVK[e.k]?.san]];
-  const ef=t=>{const n=c(t,tiro);return n?Math.round(100*c(t,e=>e.k==="gol")/n)+" %":"–"};
-  $("stats").innerHTML=`<span class="h"></span><span class="h v">${esc(P.n1)}</span><span class="h v">${esc(P.n2)}</span>`+rows.map(([l,f])=>`<span>${l}</span><span class="v">${c(1,f)}</span><span class="v">${c(2,f)}</span>`).join("")+`<span>Efectividad</span><span class="v">${ef(1)}</span><span class="v">${ef(2)}</span>`}
+function pintarStats(){const E=P.eventos,tiro=e=>!!EVK[e.k]?.tiro,gol=e=>e.k==="gol",sie=(t,f)=>E.filter(e=>e.t===t&&f(e)),c=(t,f)=>sie(t,f).length,o=t=>t===1?2:1;
+  const pct=(a,b)=>b?Math.round(100*a/b)+" %":"–",fr=(a,b)=>`${a}/${b}`;
+  const s7=e=>e.zona==="7 mts",ca=e=>/Contrataque/.test(e.fase||""),d6=e=>/^6-/.test(e.zona||""),d9=e=>/^9-/.test(e.zona||"");
+  const rows=[
+   ["Goles",t=>c(t,gol),1],
+   ["Tiros (goles/tiros)",t=>fr(c(t,gol),c(t,tiro))],
+   ["Efectividad",t=>pct(c(t,gol),c(t,tiro)),1],
+   ["Desde 6 m",t=>fr(c(t,e=>gol(e)&&d6(e)),c(t,e=>tiro(e)&&d6(e)))],
+   ["Desde 9 m",t=>fr(c(t,e=>gol(e)&&d9(e)),c(t,e=>tiro(e)&&d9(e)))],
+   ["7 m (goles/tiros)",t=>fr(c(t,e=>gol(e)&&s7(e)),c(t,e=>tiro(e)&&s7(e)))],
+   ["Goles de contraataque",t=>c(t,e=>gol(e)&&ca(e))],
+   ["Atajadas de su arquera",t=>`${c(o(t),e=>e.k==="atajada")} · ${pct(c(o(t),e=>e.k==="atajada"),c(o(t),e=>e.k==="atajada"||gol(e)))}`],
+   ["Pérdidas y errores",t=>c(t,e=>!!EVK[e.k]?.err)],
+   ["Robos",t=>c(t,e=>e.k==="robo")],
+   ["2 min",t=>c(t,e=>e.k==="2min")],
+   ["Amarillas / rojas",t=>`${c(t,e=>e.k==="amarilla")} / ${c(t,e=>e.k==="roja")}`],
+   ["Tiempos muertos",t=>c(t,e=>e.k==="tm")]];
+  // parciales y momento del partido
+  const now=segs(),ult=E.filter(e=>e.h===P.tiempo&&gol(e)&&e.s>=now-300);
+  const par=h=>`${E.filter(e=>e.h===h&&e.t===1&&gol(e)).length}–${E.filter(e=>e.h===h&&e.t===2&&gol(e)).length}`;
+  let racha=0,rt=0;for(let i=E.length-1;i>=0;i--){const e=E[i];if(!gol(e))continue;if(!rt)rt=e.t;if(e.t!==rt)break;racha++}
+  const chips=[`1.er tiempo ${par(1)}`,P.tiempo===2||E.some(e=>e.h===2)?`2.º tiempo ${par(2)}`:"",
+   `Últimos 5 min ${ult.filter(e=>e.t===1).length}–${ult.filter(e=>e.t===2).length}`,racha>1?`Racha ${esc(rt===1?P.n1:P.n2)} ${racha}–0`:""].filter(Boolean);
+  // por jugadora
+  const jug=t=>{const m=new Map();for(const e of E){if(e.t!==t||!e.d)continue;if(!m.has(e.d))m.set(e.d,{d:e.d,nom:e.nom||nombreDe(t,e.d)||"",g:0,ti:0,err:0,rob:0,san:0});const j=m.get(e.d);
+      if(gol(e))j.g++;if(tiro(e))j.ti++;if(EVK[e.k]?.err)j.err++;if(e.k==="robo")j.rob++;if(EVK[e.k]?.san)j.san++}
+    const L=[...m.values()].sort((a,b)=>b.g-a.g||b.ti-a.ti||(+a.d)-(+b.d));
+    return L.length?`<div class="jt"><span class="h">#</span><span class="h v">Gol/Tiro</span><span class="h v">%</span><span class="h v">Pérd.</span><span class="h v">Robo</span><span class="h v">Sanc.</span>`+
+      L.map(j=>`<span><b>${esc(j.d)}</b>${j.nom?` <i>${esc(j.nom)}</i>`:""}</span><span class="v">${j.g}/${j.ti}</span><span class="v">${j.ti?Math.round(100*j.g/j.ti):"–"}</span><span class="v">${j.err||"·"}</span><span class="v">${j.rob||"·"}</span><span class="v">${j.san||"·"}</span>`).join("")+`</div>`
+      :`<p class="note">Todavía sin eventos con dorsal.</p>`};
+  const sd=c(1,e=>!e.d&&(gol(e)||tiro(e)))+c(2,e=>!e.d&&(gol(e)||tiro(e)));
+  $("stats").innerHTML=`<div class="schips">${chips.map(x=>`<span class="schip">${x}</span>`).join("")}</div>
+   <div class="stg"><span class="h"></span><span class="h v">${esc(P.n1)}</span><span class="h v">${esc(P.n2)}</span>`+
+   rows.map(([l,f,big])=>`<span>${l}</span><span class="v${big?" big":""}">${f(1)}</span><span class="v${big?" big":""}">${f(2)}</span>`).join("")+`</div>
+   <span class="lbl">Por jugadora · ${esc(P.n1)}</span>${jug(1)}<span class="lbl">Por jugadora · ${esc(P.n2)}</span>${jug(2)}`+
+   (sd?`<p class="note">${sd} ${sd===1?"tiro sin dorsal no entra":"tiros sin dorsal no entran"} en la tabla por jugadora. Las zonas 6 m / 9 m / 7 m cuentan solo los tiros con zona marcada.</p>`:"")}
 
 /* media cancha: zonas del profe, A a E de izquierda a derecha mirando el arco */
 /* media cancha a escala real: 20 m de ancho, arco de 3 m, área de 6 m y línea de 9 m = cuartos de círculo
@@ -427,6 +468,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("button,[data-z
    case"h1x":break;
    case"adj-":case"adj+":{const d=b.id==="adj+"?10:-10;P.reloj.acum=Math.max(0,P.reloj.acum+d);guardar();pintarReloj();break}
    case"ajReloj":{const f=$("ajrF");f.hidden=ajrT?false:!f.hidden;clearTimeout(ajrT);ajrT=0;if(!f.hidden){$("ajrI").value=mmss(segs());$("ajrMsg").textContent="Escribí el minuto que marca el tablero ahora (por ejemplo 12:30). Los eventos de este tiempo ya cargados se corren lo mismo.";$("ajrI").focus();$("ajrI").select()}break}
+   case"verStats":$("statsCard").scrollIntoView({block:"start",behavior:"smooth"});break;
    case"ajrNo":$("ajrF").hidden=true;break;
    case"ajrOk":{const v=$("ajrI").value.trim().replace(/[.,' ]/g,":");const m=v.match(/^(\d{1,3})(?::(\d{1,2}))?$/);
      if(!m||(m[2]&&+m[2]>59)){$("ajrMsg").textContent="No entendí ese minuto. Usá mm:ss, por ejemplo 12:30.";break}
